@@ -122,11 +122,12 @@ Deno.serve(async (req: Request) => {
       ["anthropic",()=>callAnthropic(prompt,safeFile,tableText)],
       ["xai",()=>callXAI(prompt,safeFile,tableText)],
     ] as const;
-    const results=await Promise.all(providers.map(async ([provider,run])=>{
+    type ProviderResult = {provider:string,status:"success",output:unknown} | {provider:string,status:"not_configured"} | {provider:string,status:"error",error:string};
+    const results:ProviderResult[]=await Promise.all(providers.map(async ([provider,run]):Promise<ProviderResult>=>{
       try {const output=await run();return output?{provider,status:"success",output}:{provider,status:"not_configured"}}
       catch(error){return{provider,status:"error",error:error instanceof Error?error.message:"Provider failed"}}
     }));
-    const successful=results.filter(x=>x.status==="success");
+    const successful=results.filter((x):x is Extract<ProviderResult,{status:"success"}>=>x.status==="success");
     if(!successful.length)return json({error:"No AI provider returned an extraction. Configure at least one provider key in Supabase Edge Function secrets.",providers:results},503);
     return json({
       documentType,sourceFile:file.name,proposed:successful[0].output,
