@@ -15,7 +15,7 @@ try{
  await page.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
  await page.waitForSelector("#view-overview.active");
  assert.equal(await page.locator(".view.active").count(),1,"exactly one view should be active");
- await page.locator('[data-view="premium"]').click();
+ await page.locator('#nav [data-view="premium"]').click();
  await page.locator("#premiumTask").fill("Stress test: 30 timed questions");
  await page.locator("#premiumMinutes").fill("60");
  await page.locator('[data-action="addPremiumTask"]').click();
@@ -30,10 +30,10 @@ try{
  assert.ok((await page.locator("#premiumBriefing").innerText()).length>20,"coach should produce a briefing");
  await page.locator('[data-action="runPremiumAudit"]').click();
  assert.ok((await page.locator("#premiumAudit").innerText()).length>20,"audit should return findings");
- await page.locator('[data-view="strategy"]').click();
+ await page.locator('#nav [data-view="strategy"]').click();
  await page.locator('[data-action="rankStrategies"]').click();
  assert.equal(await page.locator("#strategyRanking .phase").count(),5,"strategy lab must return five finalists");
- await page.locator('[data-view="tests"]').click();
+ await page.locator('#nav [data-view="tests"]').click();
  await page.locator("#reviewName").fill("Synthetic full syllabus mock");
  await page.locator("#reviewScore").fill("156 / 300");
  await page.locator('[name="reviewMistake"][value="Concept gap"]').check();
@@ -59,12 +59,12 @@ try{
   localStorage.setItem(key,JSON.stringify(s));
  });
  await page.reload({waitUntil:"domcontentloaded"});
- await page.locator('[data-view="premium"]').click();
+ await page.locator('#nav [data-view="premium"]').click();
  assert.equal(await page.locator("#premiumOpen").innerText(),"1000","1,000 task stress dataset renders");
  assert.equal(await page.locator("#premiumDue").innerText(),"1000","1,000 due error records render");
- await page.locator('[data-view="tests"]').click();
+ await page.locator('#nav [data-view="tests"]').click();
  assert.equal(await page.locator("#testRows tr").count(),400,"400 test entries render");
- await page.locator('[data-view="strategy"]').click();
+ await page.locator('#nav [data-view="strategy"]').click();
  await page.locator('[data-action="rankStrategies"]').click();
  assert.equal(await page.locator("#strategyRanking .phase").count(),5,"strategy ranking survives heavy state");
  assert.deepEqual(errors,[],"browser must have no uncaught JS errors or console errors");
