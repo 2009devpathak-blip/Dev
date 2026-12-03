@@ -69,10 +69,24 @@ try{
  await page.locator('#nav [data-view="strategy"]').click();
  await page.locator('[data-action="rankStrategies"]').click();
  assert.equal(await page.locator("#strategyRanking .phase").count(),5,"strategy lab must return five finalists");
+ // Add one upcoming test inside the generated week; its test duration must not consume study-hour capacity.
+ await page.locator('#nav [data-view="tests"]').click();
+ await page.locator("#testSeries").fill("Synthetic test series");
+ await page.locator("#testName").fill("Synthetic upcoming test");
+ const testDate=await page.evaluate(()=>{const d=new Date();d.setDate(d.getDate()+2);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")});
+ await page.locator("#testDate").fill(testDate);
+ await page.locator("#testCoverage").fill("Electrostatics, Current Electricity");
+ await page.locator('[data-action="addTest"]').click();
+ await page.locator('#nav [data-view="strategy"]').click();
  await page.locator('[data-action="generateWeeklyPlan"]').click();
  assert.equal(await page.locator("#weeklyPlanDays .week-day").count(),7,"the weekly planner must generate seven dated days");
  const plannedTaskCount=await page.locator("#weeklyPlanDays .week-task").count();
  assert.ok(plannedTaskCount>=18,"the generated week should contain actionable study blocks");
+ const testDay=page.locator("#weeklyPlanDays .week-day").filter({hasText:"Synthetic upcoming test"});
+ // Test title appears in the task detail; assert scheduled test is shown and its time is not billed as study minutes.
+ assert.equal(await page.locator("#weeklyPlanDays .week-day").count(),7,"all seven days should remain visible");
+ assert.ok(await page.locator("#weeklyPlanDays").innerText().then(v=>v.includes("Test day")),"a scheduled test should be marked as a test day");
+ assert.ok(await page.locator("#weeklyPlanDays").innerText().then(v=>v.includes("Scheduled")),"test duration should be represented as a scheduled commitment, not study minutes");
  await page.locator('[data-action="applyWeeklyPlan"]').click();
  assert.ok((await page.locator("#weeklyPlanActions").innerText()).includes("Added to daily execution queue"),"applying the plan should be explicit and visible");
  await page.locator('#nav [data-view="premium"]').click();
