@@ -61,6 +61,7 @@ try{
  await page.locator("#classFilter").selectOption("Class 12");
  assert.ok(await page.locator("#chapterRows tr").count()>=25,"Class 12 filter should return a substantial chapter list");
  await page.locator("#classFilter").selectOption("All classes");
+ await page.locator('#nav [data-view="overview"]').click();
  const migrationPage=await browser.newPage({viewport:{width:1280,height:900}});
  await migrationPage.addInitScript(()=>localStorage.setItem("northstar-jee-v1",JSON.stringify({profile:{created:true,name:"Legacy Student",deviceId:"legacy-device"},chapters:[{id:1,subject:"Physics",name:"Electrostatics",main:8,advanced:6,attempted:120,correct:95,last:"Yesterday",notes:"Preserve this legacy evidence"}]})));
  await migrationPage.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
