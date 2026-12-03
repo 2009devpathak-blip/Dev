@@ -71,7 +71,7 @@ try{
  await page.locator("#reviewScore").fill("156 / 300");
  await page.locator('[name="reviewMistake"][value="Concept gap"]').check();
  await page.locator('[data-action="saveTestReview"]').click();
- await page.locator('#nav [data-view="tests"]').click();
+ await page.locator('#nav [data-view="pyq"]').click();
  await page.locator("#weekDone").waitFor({state:"visible"});
  await page.locator("#weekDone").selectOption("75–89%");
  await page.locator("#weekBacklog").selectOption("4–7 tasks");
