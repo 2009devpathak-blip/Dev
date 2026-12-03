@@ -596,11 +596,20 @@ function profileNext(){
 }
 function profileBack(){saveProfileWizardStep();if(profileWizardStep>0){profileWizardStep--;renderProfileWizard()}}
 function profileSkip(){saveProfileWizardStep();if(profileWizardStep===0)return;if(profileWizardStep<PROFILE_STEPS.length-1){profileWizardStep++;renderProfileWizard()}else finishProfileWizard()}
+function createStudentUuid(){
+ if(globalThis.crypto?.randomUUID)return globalThis.crypto.randomUUID();
+ if(globalThis.crypto?.getRandomValues){
+  const bytes=new Uint8Array(16);globalThis.crypto.getRandomValues(bytes);
+  bytes[6]=(bytes[6]&0x0f)|0x40;bytes[8]=(bytes[8]&0x3f)|0x80;
+  return [...bytes].map((b,i)=>((i===4||i===6||i===8||i===10?"-":"")+b.toString(16).padStart(2,"0"))).join("");
+ }
+ return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});
+}
 function finishProfileWizard(){
  const p=state.profile||{};
  // Identity is a random UUID, never a deterministic hash of name + date of birth.
  // Keep deviceId as a backwards-compatible alias for existing saved data.
- const studentId=p.studentId||p.deviceId||(crypto.randomUUID?crypto.randomUUID():"ns-"+Date.now()+"-"+Math.random().toString(36).slice(2));
+ const studentId=p.studentId||p.deviceId||createStudentUuid();
  p.studentId=studentId;p.deviceId=studentId;p.created=true;p.createdAt=p.createdAt||new Date().toISOString();p.updatedAt=new Date().toISOString();
  p.hours=Number(p.weekdayStudyHours)||Number(p.hours)||6;p.objective=p.objective||"Balanced Main + Advanced";
  p.resourcesBySubject={Physics:p.physicsResources||"",Chemistry:p.chemistryResources||"",Mathematics:p.mathsResources||"",Digital:p.digitalResources||""};
