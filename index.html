@@ -413,7 +413,7 @@ function generateWeeklyPlan(){
   return score(a)-score(b);
  });
  const upcoming=state.tests.filter(t=>t.date>=toISO(start)&&t.priority!=="Skipped / historical").slice().sort((a,b)=>a.date.localeCompare(b.date));
- const errors=(state.errorBook||[]).filter(x=>!x.mastered).slice().sort((a,b)=>(a.due||"").localeCompare(b.due||""));
+ const weekEnd=new Date(start);weekEnd.setDate(start.getDate()+6);const errors=(state.errorBook||[]).filter(x=>!x.mastered&&x.due&&x.due<=toISO(weekEnd)).slice().sort((a,b)=>(a.due||"").localeCompare(b.due||""));const usedErrorIds=new Set();
  const days=[];
  for(let d=0;d<7;d++){
   const date=new Date(start);date.setDate(start.getDate()+d);
@@ -423,9 +423,9 @@ function generateWeeklyPlan(){
   const subject=chapter?chapter.subject:"Mixed";
   const tasks=[];
   if(dayTest){
-   tasks.push({category:"Test",title:"Sit "+dayTest.series+" · "+dayTest.name,detail:(dayTest.pattern||"Scheduled test")+" · "+(dayTest.coverage||"Coverage not entered; verify the official syllabus"),minutes:Math.min(180,Math.max(60,blockMinutes))});
-   if(sessions>1)tasks.push({category:"Recovery",title:"Recover, then record the test result",detail:"Capture score, time pressure, skipped questions and the questions you got wrong. Do not stack another mock today.",minutes:blockMinutes});
-   if(sessions>2)tasks.push({category:"Analysis",title:"Tag the highest-impact mistakes",detail:"Separate concept gaps, recall, calculation, interpretation and question selection.",minutes:blockMinutes});
+   tasks.push({category:"Test",title:"Sit "+dayTest.series+" · "+dayTest.name,detail:(dayTest.pattern||"Scheduled test")+" · Set aside the official test duration; it is not counted in study-hour minutes. "+(dayTest.coverage||"Coverage not entered; verify the official syllabus"),minutes:0});
+   tasks.push({category:"Recovery",title:"Recover, then record the test result",detail:"After the paper, note score, time pressure, skipped questions and the questions you got wrong.",minutes:15});
+   tasks.push({category:"Analysis",title:"Tag the highest-impact mistakes",detail:"Separate concept gaps, recall, calculation, interpretation and question selection.",minutes:15});
   }else if(d===6){
    tasks.push({category:"Weekly review",title:"Run the weekly preparation review",detail:"Compare planned vs completed work; reduce or reallocate next week based on evidence.",minutes:blockMinutes});
    tasks.push({category:"Retention",title:"Reattempt the week's marked questions",detail:"Use closed-book recall first; update the error book only for genuine mistakes.",minutes:blockMinutes});
@@ -440,15 +440,15 @@ function generateWeeklyPlan(){
     tasks.push({category:"Diagnostic",title:"Build a chapter readiness baseline",detail:"Choose one high-priority chapter and rate Main and Advanced separately using recent timed questions. Leave unsupported ratings blank.",minutes:blockMinutes});
     tasks.push({category:"Diagnostic",title:"Identify the next chapter-level gap",detail:"Separate theory, routine solving, advanced transfer, speed and retention before choosing resources.",minutes:blockMinutes});
    }
-   const dueError=errors.find(x=>!x.planAssigned||x.planAssigned!==iso);
-   if(dueError){tasks.push({category:"Error retrieval",title:"Reattempt: "+dueError.chapter+" · "+dueError.type,detail:dueError.text+" · Solve without hints, then update its interval.",minutes:blockMinutes,subject:state.chapters.find(c=>c.id===dueError.chapterId)?.subject||"Mixed"});dueError.planAssigned=iso;}
+   const dueError=errors.find(x=>x.due<=iso&&!usedErrorIds.has(x.id));
+   if(dueError){usedErrorIds.add(dueError.id);tasks.push({category:"Error retrieval",title:"Reattempt: "+dueError.chapter+" · "+dueError.type,detail:dueError.text+" · Solve without hints, then update its interval.",minutes:blockMinutes,subject:state.chapters.find(c=>c.id===dueError.chapterId)?.subject||"Mixed"});}
    else tasks.push({category:"Revision",title:"Spaced recall and short-note retrieval",detail:"Close the notes first. Reconstruct formulas, reactions or key steps, then check and correct.",minutes:blockMinutes});
    if(sessions>3)tasks.push({category:"Test preparation",title:nextTest?"Prepare for "+nextTest.series+" · "+nextTest.name:"Review one recent test or timed set",detail:nextTest?"Focus only on recorded coverage: "+(nextTest.coverage||"coverage still needs verification"):"Analyse accuracy, time spent, skipped questions and recurring error types.",minutes:blockMinutes});
    if(sessions>4)tasks.push({category:"Subject rotation",title:"Rotate to a second subject",detail:"Choose the next weakest rated chapter in another subject; do not add work outside the daily hour limit.",minutes:blockMinutes});
    if(sessions>5)tasks.push({category:"Buffer",title:"Use the final block only if capacity remains",detail:"Finish a backlog item or stop early. Do not borrow time from sleep or recovery.",minutes:blockMinutes});
   }
   const total=tasks.reduce((sum,t)=>sum+t.minutes,0);
-  days.push({date:iso,dateLabel:dateLabel(date),dayLabel:"Day "+(d+1),tasks,totalMinutes:total});
+  days.push({date:iso,dateLabel:dateLabel(date),dayLabel:"Day "+(d+1),tasks,totalMinutes:total,testScheduled:!!dayTest});
  }
  const endDate=days[days.length-1].date;
  const allErrCount=errors.length;
@@ -458,7 +458,7 @@ function generateWeeklyPlan(){
 function applyWeeklyPlan(){
  const plan=state.profile.weekPlan;if(!plan||!Array.isArray(plan.days))return;
  if(plan.appliedAt){alert("This plan has already been added to your task queue. Generate a new version before applying again.");return}
- for(const day of plan.days)for(const task of day.tasks)state.premiumTasks.push({id:Date.now()+Math.floor(Math.random()*100000),text:task.title,subject:task.subject||"Mixed / Test",minutes:task.minutes,priority:"Must do",due:day.date,done:false,source:"Northstar 7-day plan",sourcePlanId:plan.id,detail:task.detail});
+ for(const day of plan.days)for(const task of day.tasks)state.premiumTasks.push({id:Date.now()+state.premiumTasks.length,text:task.title,subject:task.subject||"Mixed / Test",minutes:task.minutes,priority:"Must do",due:day.date,done:false,source:"Northstar 7-day plan",sourcePlanId:plan.id,detail:task.detail});
  plan.appliedAt=new Date().toISOString();state.profile.weekPlan=plan;save();renderPremium();renderWeeklyPlan();renderOverview();
 }
 function renderStrategy(){const p=state.profile;document.getElementById("deadline").value=p.deadline||"";document.getElementById("hours").value=p.hours||6;document.getElementById("objective").value=p.objective||"Balanced Main + Advanced";document.getElementById("planMode").value=p.planMode||"Hybrid — fixed commitments + adaptive blocks";document.getElementById("strategyPhases").innerHTML=phaseMarkup();const weak=state.chapters.filter(c=>c.main>0).sort((a,b)=>a.main-b.main).slice(0,3);document.getElementById("priorityLogic").innerHTML='<div class="lane"><b>Exam focus</b><span class="tag">'+esc(p.targetExam||"Not set")+'</span></div><div class="lane"><b>Test commitments</b><span class="tag">'+state.tests.filter(t=>t.priority==="Mandatory").length+' mandatory</span></div><div class="lane"><b>Chapters rated</b><span class="tag">'+ratedCount()+'/'+state.chapters.length+'</span></div><div class="lane"><b>Chapter-wise PYQ drills</b><span class="tag">'+state.pyq.length+' logged</span></div><div class="lane"><b>Full papers</b><span class="tag">'+state.papers.length+' logged</span></div><div class="callout">Lowest rated Main chapters: '+(weak.length?weak.map(c=>esc(c.name)+" ("+c.main+"/10)").join(", "):"not enough rating data yet")+'. Strategy prioritisation improves as you add evidence. '+(p.deadline?"Planning date: "+esc(p.deadline):"Choose a planning date before using date-sensitive scheduling.")+'</div>';renderStrategyReview();renderWeeklyPlan();}
