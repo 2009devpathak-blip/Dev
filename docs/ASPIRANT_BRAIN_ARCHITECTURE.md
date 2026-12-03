@@ -141,10 +141,11 @@ After each planning block:
 
 ## 9. Current implementation status
 
-The Brain & Risk Lab in `index.html` is a local prototype. It supports manual entry of courses, learning resources and mistake patterns, source context fields, and simple personal alerts. The strategy view now captures student opinion and proposed edits, compares structured preferences with the original recommendation using transparent local heuristics, records apply/keep decisions, and stores a separate optional stretch target.
+The Brain & Risk Lab in `index.html` is a local prototype. It supports manual entry of courses, learning resources and mistake patterns, source context fields, and simple personal alerts. The interface now includes a guided five-step first-run path, a daily command centre based only on saved tasks and due error reviews, grouped core/workspace navigation, and a responsive mobile layout. The strategy view captures student opinion and proposed edits, compares structured preferences with the original recommendation using transparent local heuristics, records apply/keep decisions, and stores a separate optional stretch target. A deterministic seven-day planner drafts study blocks from stated capacity, readiness ratings, upcoming tests, available resource metadata, weekly execution feedback and due error records. It preserves a capacity buffer, separates scheduled test duration from study minutes, and requires an explicit action before adding tasks to the daily queue.
 
 Not yet implemented:
 - secure backend, accounts and cloud sync;
+- exact clock-time scheduling across school, coaching, commute, meals and personal commitments;
 - live OpenAI / Anthropic / Gemini / Grok provider adapters;
 - actual 100-candidate model orchestration and independent evaluation;
 - document extraction and question-level response-sheet analysis;
