@@ -131,7 +131,7 @@ Deno.serve(async (req: Request) => {
     return json({
       documentType,sourceFile:file.name,proposed:successful[0].output,
       providerResults:results,
-      agreement:{successfulModels:successful.length,configuredModels:results.filter(x=>x.status!=="not_configured").length},
+      modelCoverage:{successfulModels:successful.length,configuredModels:results.filter(x=>x.status!=="not_configured").length},
       requiresStudentConfirmation:true,
       warning:"AI extraction is a draft. Verify every date, score, chapter and test-series label before importing it into your profile.",
     });
