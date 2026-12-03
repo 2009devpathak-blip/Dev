@@ -311,13 +311,13 @@ let state=loadState(),editingId=null;
 function save(){try{localStorage.setItem("northstar-jee-v1",JSON.stringify(state));const s=document.getElementById("saveStatus");if(s)s.textContent="● Saved locally in this browser";return true}catch(e){const s=document.getElementById("saveStatus");if(s)s.textContent="⚠ Save failed — export a backup and reduce stored data";console.error("Northstar local save failed",e);return false}}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function todayText(){return new Date().toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}
-function view(name){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+name));document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===name));const titles={overview:"Your preparation, decoded.",chapters:"Chapter command",tests:"Test inventory",resources:"Resource library",pyq:"PYQ & paper intelligence",strategy:"Adaptive strategy engine",ai:"AI strategist",premium:"Premium strategist cockpit",scales:"Readiness scale guide",intelligence:"Aspirant intelligence layer"};document.getElementById("pageTitle").textContent=titles[name]||"Northstar JEE";const more=document.getElementById("moreNav");if(more)more.value=["resources","pyq","ai","scales","premium","intelligence"].includes(name)?name:"";window.scrollTo({top:0,behavior:"smooth"})}
+function view(name){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+name));document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===name));const titles={overview:"Your daily command centre.",chapters:"Chapter command",tests:"Test inventory",resources:"Resource library",pyq:"PYQ & paper intelligence",strategy:"Adaptive strategy engine",ai:"AI context builder",premium:"Daily execution cockpit",scales:"Readiness scale guide",intelligence:"Courses & risk lab"};document.getElementById("pageTitle").textContent=titles[name]||"Northstar JEE";const more=document.getElementById("moreNav");if(more)more.value=["resources","pyq","ai","scales","premium","intelligence"].includes(name)?name:"";window.scrollTo({top:0,behavior:"smooth"})}
 function ratedCount(){return state.chapters.filter(c=>c.main||c.advanced).length}
 function renderOverview(){
  const p=state.profile||{},$=id=>document.getElementById(id);
  $("statRated").textContent=ratedCount()+" / "+state.chapters.length;
- $("statTests").textContent=state.tests.length+state.testReviews.length;
- $("statResources").textContent=state.resources.length+state.customResources.length+state.brainResources.length;
+ $("statTests").textContent=state.tests.length;
+ $("statResources").textContent=state.resources.length+state.brainResources.length;
  $("statPyq").textContent=state.pyq.reduce((a,x)=>a+Number(x.attempted||0),0);
  const rated=state.chapters.filter(c=>c.main>0||c.advanced>0).length;
  const chapterPyqs=state.pyq.length,paperCount=state.papers.length,tests=state.tests.length;
