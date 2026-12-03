@@ -35,6 +35,7 @@ try{
  await page.locator('[data-action="addBrainRisk"]').click();
  assert.equal(await page.locator("#brainRiskCount").innerText(),"1","mistake pattern should be stored");
  await page.locator('[data-action="loadStarterEvidence"]').click();
+ await page.waitForFunction(()=>document.querySelector("#communityEvidenceCount")?.textContent==="10",{timeout:10000});
  assert.equal(await page.locator("#communityEvidenceCount").innerText(),"10","starter public evidence dataset should load");
  await page.locator('#nav [data-view="ai"]').click();
  await page.locator('[data-action="generateContext"]').click();
