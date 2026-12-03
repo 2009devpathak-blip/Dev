@@ -567,7 +567,7 @@ function renderProfileWizard(){
  document.getElementById("profileWizardProgress").style.width=((profileWizardStep+1)/PROFILE_STEPS.length*100)+"%";
  document.getElementById("profileWizardFields").innerHTML=step.fields.map(f=>{
   const value=esc(p[f.key]??"");let control="";
-  if(f.type==="select")control='<select data-profile-field="'+f.key+'">'+f.options.map(o=>'<option '+(value===esc(o)?"selected":"")+'>'+esc(o)+'</option>').join("")+'</select>';
+  if(f.type==="select")control='<select data-profile-field="'+f.key+'">'+(value?'':'<option value="" selected>Select…</option>')+f.options.map(o=>'<option '+(value===esc(o)?"selected":"")+'>'+esc(o)+'</option>').join("")+'</select>';
   else if(f.type==="textarea")control='<textarea rows="3" data-profile-field="'+f.key+'" placeholder="'+esc(f.placeholder||"")+'">'+value+'</textarea>';
   else control='<input data-profile-field="'+f.key+'" type="'+f.type+'" value="'+value+'" placeholder="'+esc(f.placeholder||"")+'" '+(f.required?"required":"")+'>';
   return '<div class="field '+(f.full?"full":"")+'"><label>'+esc(f.label)+(f.required?' <span class="required">*</span>':'')+'</label>'+control+'</div>';
