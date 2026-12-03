@@ -98,6 +98,15 @@ input::placeholder,textarea::placeholder{color:#6f829d}
 .week-task small{display:block;color:#8fa3bc;font-size:10px;line-height:1.45;margin-top:2px}
 .week-task-time{font-size:10px;color:#d3e0f0;font-weight:750;white-space:nowrap}
 @media(max-width:700px){.weekly-plan-days{grid-template-columns:1fr}.weekly-planner .sectionhead{align-items:flex-start;flex-direction:column}}
+
+@media(max-width:700px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ .app,.side,.main,.view,.nav-shell,.nav-shell>div{width:100%;min-width:0;max-width:100%}
+ .topbar{flex-wrap:wrap}
+ .topmeta{max-width:100%;min-width:0}
+ .hero,.overview-workspace,.stats,.grid{min-width:0;max-width:100%}
+ .nav{width:100%;min-width:0;max-width:100%}
+}
 </style>
 </head>
 <body>
