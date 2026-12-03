@@ -1,0 +1,4 @@
+project_id = "northstar-jee"
+
+[functions.northstar-ai]
+verify_jwt = true
