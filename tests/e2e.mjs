@@ -16,6 +16,16 @@ try{
  await page.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
  await page.waitForSelector("#view-overview.active");
  assert.equal(await page.locator(".view.active").count(),1,"exactly one view should be active");
+ assert.equal(await page.locator("#setupProgressLabel").innerText(),"0 / 5 ready","new students should receive an explicit first-run setup path");
+ await page.locator("#starterExam").selectOption("JEE Main + Advanced");
+ await page.locator("#starterDeadline").fill("2027-01-20");
+ await page.locator("#starterHours").fill("7");
+ await page.locator("#starterObjective").selectOption("Balanced Main + Advanced");
+ await page.locator('[data-action="saveStarterProfile"]').click();
+ assert.equal(await page.locator("#setupProgressLabel").innerText(),"1 / 5 ready","saving exam and capacity should complete the first setup step");
+ assert.ok((await page.locator("#starterProfileStatus").innerText()).includes("Profile saved"),"profile save state should be visible");
+ await page.reload({waitUntil:"domcontentloaded"});
+ assert.equal(await page.locator("#starterHours").inputValue(),"7","profile data should persist across reloads");
  await page.locator('#nav [data-view="intelligence"]').click();
  await page.locator("#brainCourseName").fill("Synthetic JEE 2027 batch");
  await page.locator("#brainCourseProvider").fill("Test Academy");
@@ -107,6 +117,11 @@ try{
  await page.locator('#nav [data-view="strategy"]').click();
  await page.locator('[data-action="rankStrategies"]').click();
  assert.equal(await page.locator("#strategyRanking .phase").count(),5,"strategy ranking survives heavy state");
+ await page.setViewportSize({width:390,height:844});
+ await page.locator('#nav [data-view="overview"]').click();
+ const mobileWidth=await page.evaluate(()=>({viewport:window.innerWidth,document:document.documentElement.scrollWidth}));
+ assert.ok(mobileWidth.document<=mobileWidth.viewport+1,"mobile layout must not create page-level horizontal overflow");
+ assert.ok(await page.locator("#setupProgressLabel").isVisible(),"guided setup must remain visible on mobile");
  assert.deepEqual(errors,[],"browser must have no uncaught JS errors or console errors");
  console.log("PASS: navigation, task CRUD, spaced-error creation, focus aggregation, coach briefing, audit, 108→5 strategy shortlist, test review, weekly review, 1,000 tasks, 1,000 errors, 500 focus logs, 400 tests, 250 reviews, 52 weekly reviews, 500 chapter-PYQ records and 100 full-paper records.");
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
