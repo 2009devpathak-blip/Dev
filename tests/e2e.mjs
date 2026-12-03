@@ -128,8 +128,8 @@ try{
  assert.equal(await page.locator("#strategyRanking .phase").count(),5,"strategy ranking survives heavy state");
  await page.setViewportSize({width:390,height:844});
  await page.locator('#nav [data-view="overview"]').click();
- const mobileWidth=await page.evaluate(()=>({viewport:window.innerWidth,document:document.documentElement.scrollWidth}));
- assert.ok(mobileWidth.document<=mobileWidth.viewport+1,"mobile layout must not create page-level horizontal overflow");
+ const mobileWidth=await page.evaluate(()=>({viewport:window.innerWidth,document:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll("body *")].map(el=>({tag:el.tagName,id:el.id,cls:typeof el.className==="string"?el.className:"",left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right),width:Math.round(el.getBoundingClientRect().width),scrollWidth:el.scrollWidth,clientWidth:el.clientWidth})).filter(x=>x.width>0&&x.right>window.innerWidth+1).sort((a,b)=>b.right-a.right).slice(0,8)}));
+ assert.ok(mobileWidth.document<=mobileWidth.viewport+1,"mobile overflow details: "+JSON.stringify(mobileWidth));
  assert.ok(await page.locator("#setupProgressLabel").isVisible(),"guided setup must remain visible on mobile");
  assert.deepEqual(errors,[],"browser must have no uncaught JS errors or console errors");
  console.log("PASS: navigation, task CRUD, spaced-error creation, focus aggregation, coach briefing, audit, 108→5 strategy shortlist, test review, weekly review, 1,000 tasks, 1,000 errors, 500 focus logs, 400 tests, 250 reviews, 52 weekly reviews, 500 chapter-PYQ records and 100 full-paper records.");
