@@ -71,7 +71,7 @@ try{
  assert.equal(await legacyElectrostatics.locator("td").nth(1).innerText(),"8","legacy chapter readiness must be preserved during migration");
  await legacyElectrostatics.locator('[data-action="editChapter"]').click();
  assert.equal(await migrationPage.locator("#editNotes").inputValue(),"Preserve this legacy evidence","legacy chapter notes must survive migration");
- await migrationPage.locator('[data-action="closeModal"]').click();
+ await migrationPage.locator('[data-action="closeModal"]').first().click();
  await migrationPage.close();
  await page.waitForSelector("#view-overview.active");
  assert.equal(await page.locator(".view.active").count(),1,"exactly one view should be active");
