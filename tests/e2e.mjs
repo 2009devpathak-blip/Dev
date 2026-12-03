@@ -69,6 +69,15 @@ try{
  await page.locator('#nav [data-view="strategy"]').click();
  await page.locator('[data-action="rankStrategies"]').click();
  assert.equal(await page.locator("#strategyRanking .phase").count(),5,"strategy lab must return five finalists");
+ await page.locator('[data-action="generateWeeklyPlan"]').click();
+ assert.equal(await page.locator("#weeklyPlanDays .week-day").count(),7,"the weekly planner must generate seven dated days");
+ const plannedTaskCount=await page.locator("#weeklyPlanDays .week-task").count();
+ assert.ok(plannedTaskCount>=18,"the generated week should contain actionable study blocks");
+ await page.locator('[data-action="applyWeeklyPlan"]').click();
+ assert.ok((await page.locator("#weeklyPlanActions").innerText()).includes("Added to daily execution queue"),"applying the plan should be explicit and visible");
+ await page.locator('#nav [data-view="premium"]').click();
+ assert.equal(Number(await page.locator("#premiumOpen").innerText()),plannedTaskCount+1,"applying the week should add only its planned tasks to the existing queue");
+ await page.locator('#nav [data-view="strategy"]').click();
  await page.locator("#studentStrategyOpinion").selectOption("Workload feels too high");
  await page.locator("#studentStrategyTime").selectOption("reduce30");
  await page.locator("#studentStrategyFocus").selectOption("revision");
