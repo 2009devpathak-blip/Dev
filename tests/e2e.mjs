@@ -4,7 +4,8 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 
 const html=fs.readFileSync("index.html","utf8");
-const server=http.createServer((req,res)=>{res.writeHead(200,{"content-type":"text/html; charset=utf-8"});res.end(html);});
+const starterData=fs.readFileSync("data/student_mistake_seed.json","utf8");
+const server=http.createServer((req,res)=>{if(req.url==="/data/student_mistake_seed.json"){res.writeHead(200,{"content-type":"application/json; charset=utf-8"});res.end(starterData);return;}res.writeHead(200,{"content-type":"text/html; charset=utf-8"});res.end(html);});
 await new Promise(resolve=>server.listen(4173,"127.0.0.1",resolve));
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({viewport:{width:1440,height:1000}});
@@ -33,9 +34,12 @@ try{
  await page.locator("#brainRiskPrevention").fill("Solve a short timed set after each lecture");
  await page.locator('[data-action="addBrainRisk"]').click();
  assert.equal(await page.locator("#brainRiskCount").innerText(),"1","mistake pattern should be stored");
+ await page.locator('[data-action="loadStarterEvidence"]').click();
+ assert.equal(await page.locator("#communityEvidenceCount").innerText(),"10","starter public evidence dataset should load");
  await page.locator('#nav [data-view="ai"]').click();
  await page.locator('[data-action="generateContext"]').click();
  assert.ok((await page.locator("#contextOutput").innerText()).includes("studentMistakePatterns"),"AI context should include student mistake patterns");
+ assert.ok((await page.locator("#contextOutput").innerText()).includes("publicCommunityEvidence"),"AI context should include community evidence");
  await page.locator('#nav [data-view="premium"]').click();
  await page.locator("#premiumTask").fill("Stress test: 30 timed questions");
  await page.locator("#premiumMinutes").fill("60");
