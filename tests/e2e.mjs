@@ -65,6 +65,7 @@ try{
  const migrationPage=await browser.newPage({viewport:{width:1280,height:900}});
  await migrationPage.addInitScript(()=>localStorage.setItem("northstar-jee-v1",JSON.stringify({profile:{created:true,name:"Legacy Student",deviceId:"legacy-device"},chapters:[{id:1,subject:"Physics",name:"Electrostatics",main:8,advanced:6,attempted:120,correct:95,last:"Yesterday",notes:"Preserve this legacy evidence"}]})));
  await migrationPage.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
+ await migrationPage.locator('#nav [data-view="chapters"]').click();
  assert.ok(await migrationPage.locator("#chapterRows tr").count()>=60,"legacy profile should migrate to the complete syllabus");
  const legacyElectrostatics=migrationPage.locator("#chapterRows tr").filter({hasText:"Electrostatics"}).first();
  assert.equal(await legacyElectrostatics.locator("td").nth(1).innerText(),"8","legacy chapter readiness must be preserved during migration");
