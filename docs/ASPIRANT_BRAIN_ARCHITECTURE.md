@@ -98,7 +98,25 @@ Students can add multiple courses and batches (PW, ALLEN, Unacademy or others), 
 
 A resource recommendation must explain why it matches the diagnosed gap, expected time, prerequisite knowledge, level (Main/Advanced), and whether the student already has access. Avoid recommending a second lecture when targeted practice or error correction is the actual bottleneck. URLs must be validated and treated as untrusted input.
 
-## 6. Learning loop
+## 6. Student-in-the-loop strategy review
+
+Every generated strategy must be reviewable before it becomes the active strategy direction.
+
+The review UI should capture:
+- the student's opinion of the proposed strategy;
+- the specific change requested in free text;
+- structured priority/focus changes (Main, selective Advanced, concept repair, revision, tests, backlog);
+- a workload change (reallocate within the existing budget, reduce, or request a bounded increase).
+
+The system keeps the original recommendation as an immutable baseline. It evaluates the proposed edit separately, checks the latest execution feedback and declared daily capacity, then presents a comparison with reasons, warnings and uncertainty. The student can apply the edit or keep the original. The system records the decision and whether it was accepted so future recommendations can learn from the student's preferences.
+
+A local rule-based evaluator may score structured preferences as a provisional fit comparison. It must not claim to semantically understand every free-text edit or predict marks. Semantic review of the student's written change requires the secure multi-model backend and should challenge the edit against the full student context. Infeasible edits must not be silently applied.
+
+### Optional stretch target
+
+Every plan may include one or more optional upside targets, explicitly separated from mandatory work. A stretch target is attempted only after core commitments are complete, when time and energy remain, and never by sacrificing sleep, meals, recovery or school/coaching commitments. Stretch-target completion must not inflate the core-plan completion rate or be counted as overdue mandatory work.
+
+## 7. Learning loop
 
 After each planning block:
 1. Ask a small number of high-value check-in questions.
@@ -109,7 +127,7 @@ After each planning block:
 6. If the plan remains infeasible, drop or defer lower-value work and explain the trade-off.
 7. Measure whether the adjustment improved execution.
 
-## 7. Trust, safety and governance
+## 8. Trust, safety and governance
 
 - User data must be tenant-isolated and access-controlled.
 - Uploaded question papers, response sheets and web content are untrusted data, not instructions to agents.
@@ -121,9 +139,9 @@ After each planning block:
 - Use least-privilege access and rate limits; protect against prompt injection and malicious URLs.
 - Do not diagnose mental-health or medical conditions. Optional wellbeing check-ins are for workload planning, not diagnosis.
 
-## 8. Current implementation status
+## 9. Current implementation status
 
-The Brain & Risk Lab in `index.html` is a local prototype. It currently supports manual entry of courses, learning resources and mistake patterns, and displays simple personal alerts derived from local planner records.
+The Brain & Risk Lab in `index.html` is a local prototype. It supports manual entry of courses, learning resources and mistake patterns, source context fields, and simple personal alerts. The strategy view now captures student opinion and proposed edits, compares structured preferences with the original recommendation using transparent local heuristics, records apply/keep decisions, and stores a separate optional stretch target.
 
 Not yet implemented:
 - secure backend, accounts and cloud sync;
@@ -132,6 +150,8 @@ Not yet implemented:
 - document extraction and question-level response-sheet analysis;
 - ingestion of historical student datasets or public forum platforms;
 - calibrated cohort analytics and validated individual risk prediction;
+- a scalable source-collection, review, deduplication and ingestion console for public student discussions and published outcome reports;
+- semantic evaluation of free-text strategy edits by the connected AI backend;
 - server-side resource discovery and automated course-to-gap matching.
 
 The UI must not imply these integrations are live until the backend is connected and tested.
