@@ -55,6 +55,7 @@ try{
  assert.equal(savedProfile.weekdayStudyHours,"7");
  assert.ok(savedProfile.testSeriesNames.includes("Synthetic Main Test Series"));
  assert.ok(await page.locator("#chapterRows tr").count()>=60,"chapter tracker must include a full Class 11 and 12 syllabus");
+ await page.locator('#nav [data-view="chapters"]').click();
  await page.locator("#classFilter").selectOption("Class 11");
  assert.ok(await page.locator("#chapterRows tr").count()>=25,"Class 11 filter should return a substantial chapter list");
  await page.locator("#classFilter").selectOption("Class 12");
