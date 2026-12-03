@@ -54,6 +54,18 @@ try{
  await page.locator('#nav [data-view="strategy"]').click();
  await page.locator('[data-action="rankStrategies"]').click();
  assert.equal(await page.locator("#strategyRanking .phase").count(),5,"strategy lab must return five finalists");
+ await page.locator("#studentStrategyOpinion").selectOption("Workload feels too high");
+ await page.locator("#studentStrategyTime").selectOption("reduce30");
+ await page.locator("#studentStrategyFocus").selectOption("revision");
+ await page.locator("#studentStrategyEdit").fill("Move one low-priority practice block into spaced revision.");
+ await page.locator('[data-action="evaluateStrategyEdit"]').click();
+ assert.ok((await page.locator("#strategyComparison").innerText()).includes("Original strategy fit"),"student edit should be compared with the original");
+ await page.locator('[data-action="applyStrategyEdit"]').click();
+ assert.ok((await page.locator("#strategyDraftSummary").innerText()).includes("Applied student edit"),"accepted edit should be recorded");
+ await page.locator("#stretchTargetText").fill("Solve five additional challenging Advanced questions");
+ await page.locator("#stretchTargetTime").selectOption("15–30 minutes");
+ await page.locator('[data-action="saveStretchTarget"]').click();
+ assert.ok((await page.locator("#stretchTargetStatus").innerText()).includes("Optional stretch target"),"stretch target must remain distinct from core plan");
  await page.locator('#nav [data-view="tests"]').click();
  await page.locator("#reviewName").fill("Synthetic full syllabus mock");
  await page.locator("#reviewScore").fill("156 / 300");
